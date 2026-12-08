@@ -55,9 +55,11 @@ fun AddExpenseScreen(
     var date by remember { mutableStateOf(if (startDate.isBlank()) today else startDate) }
     var amountText by remember { mutableStateOf(startAmount) }
     var category by remember { mutableStateOf("Food") }
+    var currency by remember { mutableStateOf("GBP") }
     var error by remember { mutableStateOf("") }
 
     val categories = listOf("Food", "Travel", "Bills", "Other")
+    val currencies = listOf("GBP", "EUR", "USD", "INR")
 
     Column(
         modifier = Modifier
@@ -86,7 +88,7 @@ fun AddExpenseScreen(
         OutlinedTextField(
             value = amountText,
             onValueChange = { amountText = it.take(9) },
-            label = { Text("Amount in pounds") },
+            label = { Text("Amount") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
@@ -99,6 +101,18 @@ fun AddExpenseScreen(
                     selected = category == name,
                     onClick = { category = name },
                     label = { Text(name) }
+                )
+            }
+        }
+
+        // The currency the receipt was paid in
+        Text("Currency")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            currencies.forEach { code ->
+                FilterChip(
+                    selected = currency == code,
+                    onClick = { currency = code },
+                    label = { Text(code) }
                 )
             }
         }
@@ -119,7 +133,7 @@ fun AddExpenseScreen(
                     error = "Please enter an amount greater than zero."
                 } else {
                     scope.launch {
-                        dao.insert(Expense(shopName = shopName.trim(), date = date.trim(), amount = amount, category = category))
+                        dao.insert(Expense(shopName = shopName.trim(), date = date.trim(), amount = amount, category = category, currency = currency))
                         onDone() // go back to the list after saving
                     }
                 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.receiptwise.data.AppDatabase
 import com.example.receiptwise.data.Expense
+import com.example.receiptwise.network.getRateToGbp
 
 @Composable
 fun ExpenseDetailScreen(expenseId: Int, onBackClick: () -> Unit) {
@@ -36,14 +37,27 @@ fun ExpenseDetailScreen(expenseId: Int, onBackClick: () -> Unit) {
     val context = LocalContext.current
     val dao = remember { AppDatabase.getInstance(context).expenseDao() }
 
-    // The expense starts as null and is filled in once the database answers
     var expense by remember { mutableStateOf<Expense?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    // The amount in pounds. It stays null until the rate arrives.
+    var inPounds by remember { mutableStateOf<String?>(null) }
 
-    // Runs once when the screen opens. It uses the id to load the expense from the database.
+    // Runs once when the screen opens. It loads the expense and then the exchange rate.
     LaunchedEffect(expenseId) {
-        expense = dao.getById(expenseId)
+        val found = dao.getById(expenseId)
+        expense = found
         loaded = true
+
+        // Only expenses in another currency need to be converted
+        if (found != null && found.currency != "GBP") {
+            val result = getRateToGbp(context, found.currency)
+            inPounds = if (result == null) {
+                "Rate not available"
+            } else {
+                val pounds = String.format("%.2f", found.amount * result.rate)
+                if (result.fromCache) "£$pounds (saved rate)" else "£$pounds"
+            }
+        }
     }
 
     // A copy, so Kotlin allows us to use it safely after the null check
@@ -61,7 +75,7 @@ fun ExpenseDetailScreen(expenseId: Int, onBackClick: () -> Unit) {
             Text(item.shopName, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Space where the receipt photo will be shown after Sprint 3
+            // Space for the receipt photo
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -75,9 +89,14 @@ fun ExpenseDetailScreen(expenseId: Int, onBackClick: () -> Unit) {
 
             DetailRow("Date", item.date)
             DetailRow("Category", item.category)
-            DetailRow("Amount", "£" + String.format("%.2f", item.amount))
+            DetailRow("Amount", String.format("%.2f", item.amount) + " " + item.currency)
+
+            // The pounds row and the credit only show for other currencies
+            if (item.currency != "GBP") {
+                DetailRow("In pounds", inPounds ?: "Loading...")
+                Text("Exchange rates from Frankfurter (frankfurter.dev)", fontSize = 12.sp)
+            }
         } else if (loaded) {
-            // Only shown after loading finished and nothing was found
             Text("Sorry, this expense was not found.")
         }
     }

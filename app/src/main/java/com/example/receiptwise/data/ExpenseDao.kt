@@ -5,22 +5,26 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
-// DAO means Data Access Object. It lists everything the app can ask the database to do.
-// Room writes the code inside these functions for us.
+// Everything the app can ask the database to do. Room writes the code inside.
 @Dao
 interface ExpenseDao {
 
-    // Gets all expenses with the newest first.
-    // A Flow sends a new list every time the data changes, so the screen updates by itself.
+    // All expenses, newest first. A Flow updates the screen by itself when data changes.
     @Query("SELECT * FROM expenses ORDER BY id DESC")
     fun getAll(): Flow<List<Expense>>
 
-    // Finds one expense by its id. It gives back null if there is no match.
-    // suspend means it runs in the background so the app does not freeze.
+    // The same list but only once (not a Flow). Used for the backup and restore.
+    @Query("SELECT * FROM expenses")
+    suspend fun getAllNow(): List<Expense>
+
+    // One expense by its id. Gives null if there is no match.
     @Query("SELECT * FROM expenses WHERE id = :expenseId")
     suspend fun getById(expenseId: Int): Expense?
 
-    // Saves a new expense in the database
     @Insert
     suspend fun insert(expense: Expense)
+
+    // Saves many expenses at once (used when restoring a backup)
+    @Insert
+    suspend fun insertAll(expenses: List<Expense>)
 }

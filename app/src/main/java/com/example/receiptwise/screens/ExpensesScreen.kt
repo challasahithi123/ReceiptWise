@@ -100,7 +100,12 @@ fun ExpenseCard(expense: Expense, onExpenseClick: (Int) -> Unit) {
                 Text(expense.date + " - " + expense.category, fontSize = 14.sp)
             }
             // %.2f always shows two decimal places, so 14.5 becomes 14.50
-            Text("£" + String.format("%.2f", expense.amount), fontSize = 18.sp)
+            // GBP shows with a pound sign, other currencies show the code after the number
+            val amountText = String.format("%.2f", expense.amount)
+            Text(
+                if (expense.currency == "GBP") "£" + amountText else amountText + " " + expense.currency,
+                fontSize = 18.sp
+            )
         }
     }
 }
