@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.1.21-2.0.2"
+    id("com.google.gms.google-services") version "4.4.3"
 }
 
 android {
@@ -75,4 +76,13 @@ dependencies {
 
 // ML Kit reads the text from a photo, and it works on the phone
     implementation("com.google.mlkit:text-recognition:16.0.1")
+
+    // Firebase. The BoM line keeps all Firebase libraries on matching versions
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+
+// Retrofit is used to ask the currency website for the exchange rate
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 }
