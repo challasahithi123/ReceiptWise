@@ -24,11 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Placeholder screen for Sprint 1. Charts and the real app lock come later.
+// Insights, account and settings. The charts and the real app lock come in Sprint 5.
 @Composable
 fun InsightsSettingsScreen() {
 
-    // this only remembers the switch position for now, it does not lock anything yet
+    // Only remembers the switch position for now, it does not lock anything yet
     var appLockOn by remember { mutableStateOf(false) }
 
     Column(
@@ -37,42 +37,32 @@ fun InsightsSettingsScreen() {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Text(
-            text = "Insights",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text("Insights", fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
-
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = "Spending by category", fontWeight = FontWeight.Bold)
-                Text(text = "Charts will be added in a later sprint.")
+                Text("Spending by category", fontWeight = FontWeight.Bold)
+                Text("Charts will be added in a later sprint.")
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Settings",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text("Account and backup", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
+        AccountSection() // sign in, back up and restore
 
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("Settings", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "Lock app with fingerprint")
-            Switch(
-                checked = appLockOn,
-                onCheckedChange = { appLockOn = it }
-            )
+            Text("Lock app with fingerprint")
+            Switch(checked = appLockOn, onCheckedChange = { appLockOn = it })
         }
-
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = "Home currency: GBP")
+        Text("Home currency: GBP")
     }
 }
